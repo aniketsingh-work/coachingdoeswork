@@ -1,0 +1,10 @@
+{
+  "name": "calisthenics-coach-web",
+  "version": "1.0.0",
+  "description": "100% local browser-based calisthenics form & rep-counting coach",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "python -m http.server 8080"
+  }
+}

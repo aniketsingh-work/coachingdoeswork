@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111315" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>CalisthenicsCoach — Precision Athletic Biomechanics Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-nav">
+      <span class="brand">CalisthenicsCoach <small>WEB</small></span>
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="home">HOME</button>
+        <button class="nav-btn" data-tab="live">LIVE HUD</button>
+        <button class="nav-btn" data-tab="history">HISTORY</button>
+        <button class="nav-btn" data-tab="replay">REPLAY</button>
+        <button class="nav-btn" data-tab="settings">SETTINGS</button>
+      </nav>
+    </div>
+    <div class="status-pills">
+      <span class="pill-ok">LOCAL STORAGE &bull; 100% OFFLINE DATA</span>
+      <span id="tts-status" class="pill-ok">AUDIO TTS: READY</span>
+    </div>
+  </header>
+
+  <!-- HOME LAUNCHPAD -->
+  <main id="tab-home" class="tab-panel active">
+    <section class="panel-card">
+      <div class="section-label">START NEW COACHING SESSION</div>
+      <div class="ex-grid">
+        <div id="card-pushup" class="ex-card selected" data-ex="pushup">
+          <div class="ex-title">PUSH-UPS</div>
+          <div class="ex-sub">PRIMARY EXERCISE &bull; ELBOW &amp; PLANK</div>
+          <div class="ex-flags">Form Flags: Hip Sag, Asymmetry, Shallow Depth</div>
+        </div>
+        <div id="card-pullup" class="ex-card" data-ex="pullup">
+          <div class="ex-title">PULL-UPS</div>
+          <div class="ex-sub">DEAD-HANG &amp; BAR CLEARANCE</div>
+          <div class="ex-flags">Form Flags: Kipping Sway, No Lockout, Incomplete Pull</div>
+        </div>
+      </div>
+
+      <div class="config-row">
+        <div class="seg-group">
+          <button id="mode-strict" class="seg-btn active-orange">STRICT MODE</button>
+          <button id="mode-variation" class="seg-btn">VARIATION MODE</button>
+        </div>
+        <div class="seg-group">
+          <button id="src-webcam" class="seg-btn active-green">LIVE WEBCAM</button>
+          <button id="src-video" class="seg-btn">VIDEO FILE</button>
+          <input id="video-file-input" type="file" accept="video/*" hidden />
+        </div>
+        <div class="seg-group">
+          <button id="cam-front" class="seg-btn active-green">FRONT CAM</button>
+          <button id="cam-rear" class="seg-btn">REAR CAM</button>
+        </div>
+      </div>
+
+      <button id="btn-start-session" class="cta-btn">&#9658; START COACHING SESSION</button>
+      <div id="home-error" class="error-banner hidden"></div>
+      <div class="sub-note">Hands-free posture lock + 3-2-1 countdown &bull; Video never leaves your browser</div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-lbl">WEEKLY VOLUME</div><div id="kpi-vol" class="kpi-val">0 REPS</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">AVG STRICT SCORE</div><div id="kpi-score" class="kpi-val">100%</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">CURRENT STREAK</div><div id="kpi-streak" class="kpi-val">0 DAYS</div></div>
+      <div class="kpi-card"><div class="kpi-lbl">POSE ENGINE</div><div id="kpi-engine" class="kpi-val mono">MEDIAPIPE WEB</div></div>
+    </section>
+  </main>
+
+  <!-- LIVE 70/30 HUD -->
+  <main id="tab-live" class="tab-panel">
+    <div class="split-70-30">
+      <div class="video-stage">
+        <video id="webcam-video" playsinline muted></video>
+        <canvas id="hud-canvas"></canvas>
+        <div class="hud-top-left">
+          <span id="hud-phase-pill" class="hud-pill">PHASE: FRAMING</span>
+          <span id="hud-mode-pill" class="hud-pill orange">STRICT MODE</span>
+          <span id="hud-fps" class="hud-fps">0 FPS &bull; SIDE</span>
+        </div>
+        <div id="hud-countdown" class="countdown-ring hidden">3</div>
+        <div id="hud-framing-hint" class="framing-banner hidden">Step into camera view</div>
+      </div>
+
+      <aside class="telemetry-panel">
+        <div class="panel-hdr">
+          <span id="hud-ex-title">PUSH-UPS</span>
+          <button id="btn-stop-save" class="stop-btn">STOP &amp; SAVE</button>
+        </div>
+
+        <div class="rep-hero">
+          <div id="hud-rep-count" class="rep-digits">00</div>
+          <div id="hud-form-badge" class="form-badge valid">VALID FORM</div>
+          <div id="hud-sub-counts" class="sub-counts">TARGET: 20 &bull; REJECTED: 0</div>
+        </div>
+
+        <div id="hud-stage-pill" class="stage-pill">STAGE: TOP_READY</div>
+
+        <div class="metrics-card">
+          <div class="m-row"><span>ELBOW ROM</span><span id="m-rom" class="mono">180&deg;</span></div>
+          <div class="depth-track"><div id="m-rom-bar" class="depth-fill"></div></div>
+          <div class="m-row"><span>HIP ALIGN</span><span id="m-hip" class="mono">180&deg; (PASS)</span></div>
+          <div class="m-row"><span>L/R DELTA</span><span id="m-lr" class="mono">0.0&deg;</span></div>
+          <div class="m-row"><span>TEMPO</span><span id="m-tempo" class="mono">-- / -- / --</span></div>
+          <div class="m-row"><span>FATIGUE DRIFT</span><span id="m-drift" class="mono">+0.0%</span></div>
+        </div>
+
+        <div class="timeline-wrap">
+          <div class="kpi-lbl">REP TIMELINE</div>
+          <div id="hud-rep-ribbon" class="rep-ribbon"></div>
+        </div>
+
+        <div class="hotkey-bar">
+          <button id="btn-force-start" class="mini-btn" style="border-color:var(--orange);color:var(--orange);">[F] START NOW</button>
+          <button id="btn-toggle-mode" class="mini-btn">[M] MODE</button>
+          <button id="btn-add-rep" class="mini-btn">[R] +1 REP</button>
+          <button id="btn-pause" class="mini-btn">[SPACE] PAUSE</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- HISTORY -->
+  <main id="tab-history" class="tab-panel">
+    <section class="panel-card">
+      <div class="section-label">LOCAL WORKOUT HISTORY</div>
+      <table class="hist-table">
+        <thead>
+          <tr><th>ID</th><th>DATE</th><th>EXERCISE</th><th>MODE</th><th>VALID</th><th>FLAGGED</th><th>DRIFT</th><th>ACTIONS</th></tr>
+        </thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- REPLAY INSPECTOR -->
+  <main id="tab-replay" class="tab-panel">
+    <div class="split-70-30">
+      <div class="replay-stage">
+        <canvas id="replay-canvas"></canvas>
+        <div class="replay-controls">
+          <button id="rep-play" class="mini-btn">PLAY / PAUSE</button>
+          <button id="rep-speed" class="mini-btn">1.0x</button>
+          <button id="rep-loop" class="mini-btn">LOOP REP: OFF</button>
+          <div id="replay-timeline" class="rep-ribbon"></div>
+        </div>
+        <canvas id="sparkline-canvas" height="60"></canvas>
+      </div>
+      <aside class="telemetry-panel">
+        <div id="rep-header" class="panel-hdr"><span>NO SET SELECTED</span></div>
+        <div class="metrics-card">
+          <div class="m-row"><span>ROM PEAK</span><span id="r-rom" class="mono">--</span></div>
+          <div class="m-row"><span>HIP ALIGN</span><span id="r-hip" class="mono">--</span></div>
+          <div class="m-row"><span>TEMPO</span><span id="r-tempo" class="mono">--</span></div>
+          <div class="m-row"><span>FLAGS</span><span id="r-flags" class="mono">--</span></div>
+        </div>
+        <div class="metrics-card" style="flex:1;overflow:auto;">
+          <div class="kpi-lbl">AUDIO COACH TRANSCRIPT</div>
+          <div id="r-transcript" class="transcript-list"></div>
+        </div>
+        <div class="hotkey-bar">
+          <button id="btn-export-csv" class="mini-btn">EXPORT CSV</button>
+          <button id="btn-export-json" class="mini-btn">EXPORT JSON</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- SETTINGS -->
+  <main id="tab-settings" class="tab-panel">
+    <section class="panel-card">
+      <div class="section-label">LOCAL ENGINE SETTINGS</div>
+      <p class="sub-note" style="text-align:left;">
+        Pose Model: MediaPipe PoseLandmarker Lite (WebAssembly / WebGL, 24 FPS max)<br />
+        Smoothing: One Euro Filter &bull; Storage: Browser localStorage (100% local, zero cloud)<br />
+        Shortcuts during Live HUD: [M] Toggle Strict/Variation &bull; [R] +1 Rep &bull; [Space] Pause &bull; [Q] Stop &amp; Save
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
